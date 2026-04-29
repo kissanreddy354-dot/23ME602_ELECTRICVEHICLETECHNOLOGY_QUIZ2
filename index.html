@@ -1,0 +1,309 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>23ME602 & ELECTRIC VEHICLE TECHNOLOGY 29.04.2026</title>
+
+<style>
+body{font-family:Arial;background:#f2f2f2;text-align:center;}
+#box{width:900px;margin:auto;background:white;padding:20px;border-radius:10px;}
+.option{display:block;margin:8px;text-align:left;}
+#timer{font-size:20px;color:red;font-weight:bold;}
+button{padding:10px 20px;margin:10px;}
+</style>
+
+<script>
+
+// ✅ REGISTERED STUDENTS ONLY
+const allowedRegs = [
+"2303732710621001","2303732710621002","2303732710621003","2303732710621004","2303732710621005","2303732710621006","2303732710621007","2303732710621010","2303732710621011","2303732710621012","2303732710621013","2303732710621014","2303732710621015","2303732710621016","2303732710621017","2303732710621018","2303732710621019","2303732710621021","2303732710621022","2303732710621023","2303732710621024","2303732710621025","2303732710622001","2303732710622003","2303732710622004","2303732710622005","2303732710622006","2303732710622007","2303732710622008","2303732710622009","2303732710622010","2303732710622011","2303732710622012","2303732710622013","2303732710622014","2303732710622015","2303732710622016","2303732710622017","2303732710622018","2303732710622019","2303732710622020","2303732710622021","2303732710622022","2303732710622023","2303732710622024","2303732710622025","2303732710622026","2303732710621301","2303732710621302","2303732710621305","2303732710621307","2303732710621308","2303732710621309","2303732710621311","2303732710621314","2303732714921001","2303732714921003","2303732714921004","2303732714921006","2303732714921007","2303732714921008","2303732714921009","2303732714921010","2303732714921011","2303732714921012","2303732714921013","2303732714921014","2303732714921015","2303732714921016","2303732714921017","2303732714921018","2303732714921019","2303732714921020","2303732714921021","2303732714921022","2303732714921023","2303732714921024","2303732714921025","2303732714921026","2303732714921027","2303732714921028","2303732714921029","2303732714921030","2303732714921031","2303732714921032","2303732714921033","2303732714921034","2303732714921035","2303732714921036","2303732714921037","2303732714921038","2303732714921039","2303732714921040","2303732714921041","2303732714921301","2303732714922001","2303732714922002","2303732714922003","2303732714922004","2303732714922006","2303732714922008","2303732714922009","2303732714922010","2303732714922011","2303732714922012","2303732714922013"
+];
+
+// ✅ RESET ALL ATTEMPTS EVERY PAGE LOAD
+window.onload = function(){
+    // remove only attempt keys safely
+    Object.keys(localStorage).forEach(key=>{
+        if(key.startsWith("attempt_")){
+            localStorage.removeItem(key);
+        }
+    });
+};
+
+// API
+const API="https://script.google.com/macros/s/AKfycbz5tC-Lmb00TgTP_MXC_qKiDGNvqNQfv-BCloN8ckbrPzYJqwyEFY4sVBBTSoLX23-1/exec";
+
+// TIMER
+let timeLeft=2400;
+
+let questions=[];
+let answers={};
+let current=0;
+let regNumber="";
+let timerInterval;
+let violation=false;
+
+
+// QUESTIONS (UNCHANGED)
+let allQuestions = [ 
+{"q":"In battery equivalent circuit modeling, what does the series resistance represent?","options":["Electrolyte flow","Internal ohmic resistance","External load","Temperature loss","None of these"],"answer":"Internal ohmic resistance"},
+{"q":"Which model is commonly used for lithium-ion battery equivalent circuit?","options":["RLC model","Thevenin model","Newton model","Laplace model","None of these"],"answer":"Thevenin model"},
+{"q":"Which charging method is widely used for lithium-ion batteries?","options":["Constant Power","Constant Current–Constant Voltage","Pulse Only","Trickle Only","None of these"],"answer":"Constant Current–Constant Voltage"},
+{"q":"What is the main disadvantage of fast charging in batteries?","options":["Low voltage","Reduced energy density","Increased heat generation","Improved life","None of these"],"answer":"Increased heat generation"},
+{"q":"Which battery cooling method is most efficient for high-performance EVs?","options":["Air cooling","Fan cooling","Liquid cooling","Natural cooling","None of these"],"answer":"Liquid cooling"},
+{"q":"Ultra-capacitors are mainly used for which purpose in EVs?","options":["Long-term energy storage","High energy density","Quick charge/discharge","Fuel conversion","None of these"],"answer":"Quick charge/discharge"},
+{"q":"Flywheel energy storage stores energy in the form of:","options":["Chemical energy","Thermal energy","Kinetic energy","Electrical energy","None of these"],"answer":"Kinetic energy"},
+{"q":"Hydrogen fuel cells generate electricity through:","options":["Combustion","Electrochemical reaction","Mechanical rotation","Magnetic field","None of these"],"answer":"Electrochemical reaction"},
+{"q":"The main output products of a PEM fuel cell are:","options":["CO2 and water","Hydrogen and oxygen","Water and heat","Methane and heat","None of these"],"answer":"Water and heat"},
+{"q":"In PEM fuel cell thermal management, what is the main objective?","options":["Increase pressure","Maintain optimal temperature","Reduce hydrogen supply","Increase voltage","None of these"],"answer":"Maintain optimal temperature"},
+{"q":"What is the basic working principle of a DC motor?","options":["Electromagnetic induction","Electrostatic force","Lorentz force","Chemical reaction","None of these"],"answer":"Lorentz force"},
+{"q":"In an AC induction motor, torque is produced due to:","options":["Permanent magnets","Slip between stator and rotor field","Electrolysis","Capacitance","None of these"],"answer":"Slip between stator and rotor field"},
+{"q":"Which motor requires brushes for operation?","options":["Induction motor","PMSM","DC motor","BLDC motor","None of these"],"answer":"DC motor"},
+{"q":"What is the main advantage of an induction motor?","options":["High maintenance","Simple and rugged construction","Requires brushes","Low efficiency","None of these"],"answer":"Simple and rugged construction"},
+{"q":"Which motor has the highest efficiency among the following?","options":["DC motor","Induction motor","PMSM","Universal motor","None of these"],"answer":"PMSM"},
+{"q":"Speed control of a DC motor is commonly achieved by:","options":["Changing resistance only","Changing voltage","Changing frequency","Changing inductance","None of these"],"answer":"Changing voltage"},
+{"q":"Which method is used for induction motor speed control?","options":["Armature control","Field weakening only","V/f control","Resistance heating","None of these"],"answer":"V/f control"},
+{"q":"BLDC motor differs from DC motor because it:","options":["Uses brushes","Uses commutator","Uses electronic commutation","Uses AC supply directly","None of these"],"answer":"Uses electronic commutation"},
+{"q":"PMSM motor uses:","options":["Electromagnets","Permanent magnets","Capacitors","Resistors","None of these"],"answer":"Permanent magnets"},
+{"q":"Which motor is best suited for EV applications?","options":["Universal motor","Stepper motor","PMSM","Synchronous reluctance motor","None of these"],"answer":"PMSM"},
+{"q":"Switch reluctance motor operates on the principle of:","options":["Magnetic reluctance minimization","Electrochemical reaction","Capacitive effect","Thermal expansion","None of these"],"answer":"Magnetic reluctance minimization"},
+{"q":"What is the main limitation of DC motors?","options":["High efficiency","Low torque","Brush maintenance","High speed","None of these"],"answer":"Brush maintenance"},
+{"q":"Drive system efficiency is defined as:","options":["Input power/output power","Output power/input power","Voltage/current","Current/voltage","None of these"],"answer":"Output power/input power"},
+{"q":"Which device converts DC to AC in motor drives?","options":["Rectifier","Inverter","Transformer","Chopper","None of these"],"answer":"Inverter"},
+{"q":"A DC-DC converter used for motor speed control is called:","options":["Inverter","Rectifier","Chopper","Alternator","None of these"],"answer":"Chopper"},
+{"q":"In AC motor drives, frequency control affects:","options":["Voltage only","Speed","Resistance","Capacitance","None of these"],"answer":"Speed"},
+{"q":"Field-oriented control (FOC) is used in:","options":["DC motor only","Induction and PMSM motors","Transformer only","Generator only","None of these"],"answer":"Induction and PMSM motors"},
+{"q":"Which inverter type is commonly used in EV drives?","options":["Half-wave inverter","Full-wave inverter","PWM inverter","Cycloconverter","None of these"],"answer":"PWM inverter"},
+{"q":"What is the main advantage of BLDC motor?","options":["Brush wear","Low efficiency","High efficiency and low maintenance","High noise","None of these"],"answer":"High efficiency and low maintenance"},
+{"q":"Switch reluctance motor drive requires:","options":["Simple DC supply","Rotor windings","Position sensor","Brushes","None of these"],"answer":"Position sensor"},
+{"q":"Which material is commonly used for lightweight EV chassis to improve efficiency?","options":["Cast iron","Aluminium alloy","Copper","Brass","None of these"],"answer":"Aluminium alloy"},
+{"q":"In skateboard chassis design, the battery pack is usually placed:","options":["On the roof","Under the floor","In the front hood","Behind seats","None of these"],"answer":"Under the floor"},
+{"q":"Motor sizing in EVs mainly depends on:","options":["Color of vehicle","Required torque and power","Number of passengers only","Battery shape","None of these"],"answer":"Required torque and power"},
+{"q":"Power pack sizing is based on:","options":["Vehicle speed only","Energy requirement and range","Motor color","Tyre size only","None of these"],"answer":"Energy requirement and range"},
+{"q":"Component matching in EV ensures:","options":["Aesthetic design","Proper coordination of motor, battery, and load","Low cost only","Color uniformity","None of these"],"answer":"Proper coordination of motor, battery, and load"},
+{"q":"Gear ratio in EV gearbox is defined as:","options":["Output speed/input speed","Input torque/output torque","Motor speed/wheel speed","Wheel speed/motor speed","None of these"],"answer":"Motor speed/wheel speed"},
+{"q":"Torque-speed characteristic of an EV motor typically shows:","options":["Constant torque at low speed","Constant torque at high speed","Zero torque always","Infinite torque","None of these"],"answer":"Constant torque at low speed"},
+{"q":"Dynamic equation of vehicle motion includes:","options":["Only aerodynamic force","Only rolling resistance","Sum of all resistive and tractive forces","Only gravity force","None of these"],"answer":"Sum of all resistive and tractive forces"},
+{"q":"Maximum tractive effort is limited by:","options":["Battery color","Tyre-road friction","Driver skill only","Seat design","None of these"],"answer":"Tyre-road friction"},
+{"q":"Powertrain tractive effort is directly related to:","options":["Battery voltage only","Motor torque and gear ratio","Vehicle color","Wheel alignment only","None of these"],"answer":"Motor torque and gear ratio"},
+{"q":"Acceleration performance depends on:","options":["Vehicle mass and tractive force","Music system","Seat comfort","Paint quality","None of these"],"answer":"Vehicle mass and tractive force"},
+{"q":"Rated vehicle velocity is determined by:","options":["Maximum motor speed and gear ratio","Battery weight only","Tyre pressure only","Driver experience","None of these"],"answer":"Maximum motor speed and gear ratio"},
+{"q":"Maximum gradability refers to:","options":["Maximum speed","Maximum slope vehicle can climb","Maximum braking force","Maximum range","None of these"],"answer":"Maximum slope vehicle can climb"},
+{"q":"Brake performance in EVs is enhanced by:","options":["Mechanical brakes only","Regenerative braking","Air resistance","Battery cooling","None of these"],"answer":"Regenerative braking"},
+{"q":"Electronic control system in EV mainly controls:","options":["Paint quality","Motor, battery, and drive operation","Seat adjustment","Tyre design","None of these"],"answer":"Motor, battery, and drive operation"},
+{"q":"Major safety challenge in EVs is:","options":["Noise","Battery thermal runaway","Low speed","High torque","None of these"],"answer":"Battery thermal runaway"},
+{"q":"Which car is a fully electric vehicle?","options":["Toyota Prius","Nissan Leaf","Both","None","None of these"],"answer":"Nissan Leaf"},
+{"q":"Which vehicle is a hybrid electric vehicle?","options":["Tesla Model 3","Renault Zoe","Toyota Prius","Nissan Leaf","None of these"],"answer":"Toyota Prius"},
+{"q":"Tesla Model 3 is known for:","options":["Low range","High performance and long range","Manual gearbox","Low efficiency","None of these"],"answer":"High performance and long range"},
+{"q":"Renault Zoe is popular for:","options":["Diesel engine","Compact electric city car","Hybrid system","Manual transmission","None of these"],"answer":"Compact electric city car"}
+];
+
+// START TEST
+function startTest(){
+
+let reg=document.getElementById("reg").value.trim();
+
+// ❌ ONLY ALLOWED REGISTER NUMBERS
+if(!allowedRegs.includes(reg)){
+alert("You are not allowed to attend this test");
+return;
+}
+
+// GET CURRENT ATTEMPT (always fresh now)
+let attempts = localStorage.getItem("attempt_"+reg) || 0;
+
+// ❌ LIMIT 5 ATTEMPTS
+if(attempts >= 5){
+alert("Maximum 5 attempts reached");
+return;
+}
+
+regNumber=reg;
+
+// ✅ INCREMENT ATTEMPT (STARTS FROM 1 ALWAYS AFTER RESET)
+attempts = parseInt(attempts) + 1;
+localStorage.setItem("attempt_"+reg, attempts);
+
+beginExam();
+}
+
+// BEGIN
+function beginExam(){
+
+questions = shuffle(allQuestions);
+
+document.getElementById("login").style.display="none";
+document.getElementById("test").style.display="block";
+
+enableAntiCheat();
+startTimer();
+loadQuestion();
+}
+
+// SHUFFLE
+function shuffle(arr){
+let a=[...arr];
+for(let i=a.length-1;i>0;i--){
+let j=Math.floor(Math.random()*(i+1));
+[a[i],a[j]]=[a[j],a[i]];
+}
+return a;
+}
+
+// TIMER
+function startTimer(){
+timerInterval=setInterval(()=>{
+timeLeft--;
+
+let min=Math.floor(timeLeft/60);
+let sec=timeLeft%60;
+
+document.getElementById("timer").innerText =
+"Time Left: "+min+"m "+sec+"s";
+
+if(timeLeft<=0){
+submitTest();
+}
+},1000);
+}
+
+// LOAD QUESTION
+function loadQuestion(){
+
+let q=questions[current];
+
+let html="<h3>Question "+(current+1)+" / "+questions.length+"</h3>";
+html+="<p>"+q.q+"</p>";
+
+q.options.forEach(o=>{
+html+=`
+<label class="option">
+<input type="radio" name="opt" value="${o}"> ${o}
+</label>`;
+});
+
+document.getElementById("question").innerHTML=html;
+
+// restore
+if(answers[current]){
+document.querySelectorAll('input[name="opt"]').forEach(r=>{
+if(r.value===answers[current]) r.checked=true;
+});
+}
+}
+
+// NEXT
+function next(){
+
+let opt=document.querySelector('input[name="opt"]:checked');
+
+if(!opt){
+alert("Select answer");
+return;
+}
+
+answers[current]=opt.value;
+current++;
+
+if(current>=questions.length){
+submitTest();
+return;
+}
+
+loadQuestion();
+}
+
+// SCORE
+function calculateScore(){
+
+let score=0;
+
+questions.forEach((q,i)=>{
+if(answers[i]){
+if(answers[i]===q.answer){
+score+=1;
+}else{
+score-=0.25;
+}
+}
+});
+
+return score.toFixed(2);
+}
+
+// ANTI CHEAT
+function enableAntiCheat(){
+
+document.addEventListener("visibilitychange",()=>{
+if(document.hidden){
+violation=true;
+alert("Tab switch detected!");
+submitTest();
+}
+});
+
+document.addEventListener("copy",e=>e.preventDefault());
+document.addEventListener("paste",e=>e.preventDefault());
+document.addEventListener("contextmenu",e=>e.preventDefault());
+
+setInterval(()=>{
+if(window.outerWidth - window.innerWidth > 150){
+violation=true;
+submitTest();
+}
+},1000);
+
+}
+
+// SUBMIT
+function submitTest(){
+
+clearInterval(timerInterval);
+
+let score=calculateScore();
+
+document.body.innerHTML="<h2>Submitting...</h2>";
+
+if(API){
+fetch(API,{
+method:"POST",
+body:JSON.stringify({
+register:regNumber,
+score:score,
+violation:violation,
+answers:JSON.stringify(answers)
+})
+});
+}
+
+setTimeout(()=>{
+document.body.innerHTML=
+"<h2>Submitted</h2><h3>Score: "+score+"</h3>";
+},1000);
+}
+
+</script>
+
+</head>
+
+<body>
+
+<div id="box">
+
+<div id="login">
+<h2>Enter Register Number</h2>
+<input type="text" id="reg" placeholder="Register Number">
+<br><br>
+<button onclick="startTest()">Start Test</button>
+</div>
+
+<div id="test" style="display:none;">
+<div id="timer"></div>
+<div id="question"></div>
+<br>
+<button onclick="next()">Next</button>
+</div>
+
+</div>
+
+</body>
+</html>
